@@ -9,9 +9,14 @@ export function WorkspaceGallery() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const tabsRef = useRef<HTMLDivElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
   const active = GALLERY_TABS[activeIndex]!;
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
+
+  const stepGallery = (delta: number) => {
+    setActiveIndex((index) => (index + delta + GALLERY_TABS.length) % GALLERY_TABS.length);
+  };
 
   useEscape(zoomOpen, () => setZoomOpen(false));
 
@@ -19,9 +24,39 @@ export function WorkspaceGallery() {
     if (!zoomOpen) return;
     document.body.classList.add("no-scroll");
     const raf = requestAnimationFrame(() => closeRef.current?.focus());
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setActiveIndex((index) => (index - 1 + GALLERY_TABS.length) % GALLERY_TABS.length);
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setActiveIndex((index) => (index + 1) % GALLERY_TABS.length);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const root = lightboxRef.current;
+      if (!root) return;
+      const nodes = Array.from(
+        root.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"),
+      ).filter((node) => node.offsetParent !== null);
+      if (!nodes.length) return;
+      const first = nodes[0]!;
+      const last = nodes[nodes.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
       document.body.classList.remove("no-scroll");
+      window.removeEventListener("keydown", onKey);
       openerRef.current?.focus({ preventScroll: true });
     };
   }, [zoomOpen]);
@@ -73,7 +108,6 @@ export function WorkspaceGallery() {
               className="gallery-tabs"
               role="tablist"
               aria-label="工作台视图"
-              aria-orientation="vertical"
               ref={tabsRef}
               onKeyDown={onKeyDown}
             >
@@ -165,6 +199,7 @@ export function WorkspaceGallery() {
       {zoomOpen
         ? createPortal(
             <div
+              ref={lightboxRef}
               className="lightbox"
               role="dialog"
               aria-modal="true"
@@ -175,21 +210,49 @@ export function WorkspaceGallery() {
             >
               <div className="lightbox__inner">
                 <div className="lightbox__bar">
-                  <span>
+                  <span aria-live="polite">
                     {active.windowTitle} · {active.title}
+                    <em className="lightbox__count">
+                      {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                      {String(GALLERY_TABS.length).padStart(2, "0")}
+                    </em>
                   </span>
-                  <button
-                    ref={closeRef}
-                    type="button"
-                    className="lightbox__close"
-                    onClick={() => setZoomOpen(false)}
-                  >
-                    <CloseIcon size={18} />
-                    关闭
-                  </button>
+                  <div className="lightbox__nav">
+                    <button
+                      type="button"
+                      className="lightbox__step"
+                      onClick={() => stepGallery(-1)}
+                      aria-label="上一张截图"
+                    >
+                      上一张
+                    </button>
+                    <button
+                      type="button"
+                      className="lightbox__step"
+                      onClick={() => stepGallery(1)}
+                      aria-label="下一张截图"
+                    >
+                      下一张
+                    </button>
+                    <button
+                      ref={closeRef}
+                      type="button"
+                      className="lightbox__close"
+                      onClick={() => setZoomOpen(false)}
+                    >
+                      <CloseIcon size={18} />
+                      关闭
+                    </button>
+                  </div>
                 </div>
-                <img src={withBase(active.image)} alt={active.alt} width={1600} height={1000} />
-                <p>{active.caption}</p>
+                <img
+                  key={active.id}
+                  src={withBase(active.image)}
+                  alt={active.alt}
+                  width={1600}
+                  height={1000}
+                />
+                <p aria-live="polite">{active.caption}</p>
               </div>
             </div>,
             document.body,

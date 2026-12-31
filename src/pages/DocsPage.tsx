@@ -415,7 +415,7 @@ export function DocsPage({ slug, onOpenSearch }: { slug: string; onOpenSearch: (
         <div ref={progressRef} />
       </div>
 
-      <div className="docs-mobile-bar">
+      <div className="docs-mobile-bar" role="navigation" aria-label="手册工具栏">
         <button
           ref={menuBtnRef}
           type="button"
@@ -441,11 +441,11 @@ export function DocsPage({ slug, onOpenSearch }: { slug: string; onOpenSearch: (
       </div>
 
       <div className="docs-layout">
-        <aside className="docs-layout__side">
+        <aside className="docs-layout__side" aria-label="手册目录">
           <DocsSidebar currentSlug={doc.slug} onOpenSearch={onOpenSearch} />
         </aside>
 
-        <main className="docs-main" id="doc-article">
+        <main className="docs-main" id="doc-article" tabIndex={-1}>
           <article className="doc-article" ref={articleRef}>
             <nav className="doc-crumbs" aria-label="面包屑">
               <Link to="/docs/">手册</Link>
@@ -509,7 +509,7 @@ export function DocsPage({ slug, onOpenSearch }: { slug: string; onOpenSearch: (
           </article>
         </main>
 
-        <aside className="docs-layout__aside">
+        <aside className="docs-layout__aside" aria-label="本页目录与手册信息">
           <div className="doc-aside">
             {toc.length ? (
               <>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PROVIDER_COUNT, PROVIDERS, type Provider } from "../data/providers";
 import { Link } from "../lib/router";
 import { CheckIcon, CloseIcon, SearchIcon, StarMark } from "./icons";
@@ -38,6 +38,7 @@ export function ProviderDirectory() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedName, setSelectedName] = useState(PROVIDERS[1]!.name);
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -50,11 +51,29 @@ export function ProviderDirectory() {
 
   const selected = filtered.find((provider) => provider.name === selectedName) ?? filtered[0];
 
+  const onGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!selected || !filtered.length) return;
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    let index = filtered.findIndex((provider) => provider.name === selected.name);
+    if (index < 0) index = 0;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown")
+      index = (index + 1) % filtered.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp")
+      index = (index - 1 + filtered.length) % filtered.length;
+    else if (event.key === "Home") index = 0;
+    else index = filtered.length - 1;
+    event.preventDefault();
+    setSelectedName(filtered[index]!.name);
+    requestAnimationFrame(() => {
+      const node = gridRef.current?.children[index];
+      if (node instanceof HTMLElement) node.focus();
+    });
+  };
+
   return (
     <section id="providers" className="section providers">
-      <div className="providers__bg" aria-hidden="true">
-        <span>{PROVIDER_COUNT}</span>
-      </div>
+      <div className="providers__bg" data-num={PROVIDER_COUNT} aria-hidden="true" />
       <div className="container providers__inner" data-reveal>
         <div className="section-head section-head--dark">
           <div className="section-head__label">
@@ -126,7 +145,13 @@ export function ProviderDirectory() {
 
         {filtered.length ? (
           <>
-            <div className="provider-grid" role="listbox" aria-label="受支持的智能体 CLI">
+            <div
+              className="provider-grid"
+              role="listbox"
+              aria-label="受支持的智能体 CLI"
+              ref={gridRef}
+              onKeyDown={onGridKeyDown}
+            >
               {PROVIDERS.map((provider, index) => {
                 const visible = filtered.includes(provider);
                 if (!visible) return null;
@@ -137,6 +162,7 @@ export function ProviderDirectory() {
                     type="button"
                     role="option"
                     aria-selected={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
                     className={`provider-cell${isSelected ? " is-selected" : ""}`}
                     onClick={() => setSelectedName(provider.name)}
                   >

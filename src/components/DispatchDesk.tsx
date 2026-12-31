@@ -167,7 +167,7 @@ export function DispatchDesk() {
                 {scenario.monogram} · {scenario.agent}
               </span>
             </header>
-            <h3 className="desk-ticket__title">{scenario.title}</h3>
+            <h2 className="desk-ticket__title">{scenario.title}</h2>
             <p className="desk-ticket__headline">{current.headline}</p>
 
             <StageRail stage={stage} />

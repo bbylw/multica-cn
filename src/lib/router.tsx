@@ -50,9 +50,11 @@ function getSnapshot(): Route {
 
 function subscribe(callback: () => void) {
   window.addEventListener("popstate", callback);
+  window.addEventListener("hashchange", callback);
   window.addEventListener(NAV_EVENT, callback);
   return () => {
     window.removeEventListener("popstate", callback);
+    window.removeEventListener("hashchange", callback);
     window.removeEventListener(NAV_EVENT, callback);
   };
 }
@@ -212,13 +214,25 @@ export function usePageMeta(title: string, description: string, path: string) {
           : path;
   const url = `${SITE_URL}${cleanPath}`;
   useEffect(() => {
+    const missing = path === "/404";
     document.title = title;
     setMeta('meta[name="description"]', "content", description);
-    setMeta('link[rel="canonical"]', "href", url);
+    setMeta('meta[name="robots"]', "content", missing ? "noindex, follow" : "index, follow");
+    if (missing) {
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+    } else {
+      let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+      }
+      canonical.href = url;
+    }
     setMeta('meta[property="og:title"]', "content", title);
     setMeta('meta[property="og:description"]', "content", description);
     setMeta('meta[property="og:url"]', "content", url);
     setMeta('meta[name="twitter:title"]', "content", title);
     setMeta('meta[name="twitter:description"]', "content", description);
-  }, [title, description, url]);
+  }, [title, description, url, path]);
 }

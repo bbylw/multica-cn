@@ -2,9 +2,26 @@ import { FOOTER_LINKS, SITE } from "../data/site";
 import { Link } from "../lib/router";
 import { GitHubIcon, StarMark, Wordmark } from "./icons";
 
-export function SiteFooter() {
+type SiteFooterProps = {
+  strip?: boolean;
+};
+
+export function SiteFooter({ strip = false }: SiteFooterProps) {
   return (
     <footer className="site-footer">
+      {strip ? (
+        <div className="pre-footer-strip">
+          <div className="container pre-footer-strip__inner">
+            <span>
+              <StarMark size={12} /> Multica {SITE.version}
+            </span>
+            <span>研发团队的 Agent 工作台</span>
+            <a href={SITE.github} target="_blank" rel="noreferrer">
+              <GitHubIcon size={15} /> GitHub
+            </a>
+          </div>
+        </div>
+      ) : null}
       <div className="container site-footer__top">
         <div className="site-footer__brand">
           <div className="site-footer__mark">
@@ -26,7 +43,7 @@ export function SiteFooter() {
         </div>
 
         <div className="site-footer__col">
-          <h3>手册 · 入门</h3>
+          <h2>手册 · 入门</h2>
           <ul>
             {FOOTER_LINKS.handbook.map((link) => (
               <li key={link.href}>
@@ -37,7 +54,7 @@ export function SiteFooter() {
         </div>
 
         <div className="site-footer__col">
-          <h3>手册 · 深入</h3>
+          <h2>手册 · 深入</h2>
           <ul>
             {FOOTER_LINKS.more.map((link) => (
               <li key={link.href}>
@@ -48,7 +65,7 @@ export function SiteFooter() {
         </div>
 
         <div className="site-footer__col">
-          <h3>项目</h3>
+          <h2>项目</h2>
           <ul>
             <li>
               <a href={SITE.github} target="_blank" rel="noreferrer">

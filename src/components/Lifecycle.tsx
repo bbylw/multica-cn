@@ -143,9 +143,7 @@ export function Lifecycle() {
                 </div>
               ))}
             </dl>
-            <div className="lifecycle-slip__stamp" aria-hidden="true">
-              <span>{step.number}</span>
-            </div>
+            <div className="lifecycle-slip__stamp" data-num={step.number} aria-hidden="true" />
           </div>
 
           <div className="lifecycle-code" key={`code-${step.id}`}>

@@ -12,6 +12,24 @@ export function LeadAgentStudio() {
     setApproved(false);
   };
 
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const order = GOAL_SCENARIOS.map((item) => item.id);
+    let next = order.indexOf(activeId);
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (next + 1) % order.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp")
+      next = (next - 1 + order.length) % order.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = order.length - 1;
+    else return;
+    event.preventDefault();
+    const root = event.currentTarget;
+    const id = order[next]!;
+    select(id);
+    requestAnimationFrame(() => {
+      root.querySelector<HTMLButtonElement>(`[data-goal="${id}"]`)?.focus();
+    });
+  };
+
   return (
     <section id="lead-agent" className="section lead" data-reveal>
       <div className="container">
@@ -33,13 +51,22 @@ export function LeadAgentStudio() {
                 在项目里，你不必把活拆成一条条任务。告诉 Lead Agent 目标和边界，
                 它来规划、派单、跟进；对话只有你能看到，任务与资源由团队共享。
               </p>
-              <div className="lead__tabs" role="tablist" aria-label="选择一个示例目标">
+              <div
+                className="lead__tabs"
+                role="tablist"
+                aria-label="选择一个示例目标"
+                onKeyDown={onTabKeyDown}
+              >
                 {GOAL_SCENARIOS.map((item, index) => (
                   <button
                     key={item.id}
                     type="button"
                     role="tab"
+                    id={`lead-tab-${item.id}`}
+                    data-goal={item.id}
                     aria-selected={item.id === scenario.id}
+                    aria-controls="lead-panel"
+                    tabIndex={item.id === scenario.id ? 0 : -1}
                     className={item.id === scenario.id ? "is-active" : ""}
                     onClick={() => select(item.id)}
                   >
@@ -52,7 +79,13 @@ export function LeadAgentStudio() {
           </div>
         </div>
 
-        <div className="lead-studio" key={scenario.id}>
+        <div
+          className="lead-studio"
+          id="lead-panel"
+          role="tabpanel"
+          aria-labelledby={`lead-tab-${scenario.id}`}
+          key={scenario.id}
+        >
           <div className="lead-studio__seam" aria-hidden="true">
             <span>PRIVATE</span>
             <i />
@@ -166,7 +199,7 @@ export function LeadAgentStudio() {
                         {approved ? "已派发" : "待派发"}
                       </span>
                     </div>
-                    <h4>{task.title}</h4>
+                    <h3>{task.title}</h3>
                     <div className="lead-task__foot">
                       <span className="lead-task__assignee">
                         <span

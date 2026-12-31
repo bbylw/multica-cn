@@ -244,7 +244,7 @@
   font-size: 50px;
   line-height: 0.9;
   letter-spacing: -0.04em;
-  color: rgba(11, 14, 12, 0.18);
+  color: #7f8881;
 }
 
 .docs-index-section__head h2 {
@@ -996,7 +996,7 @@
   --sh-keyword: #ff8e64;
   --sh-string: #a9d4a4;
   --sh-class: #e6c880;
-  --sh-comment: #6f7f73;
+  --sh-comment: #7f8c82;
   --sh-sign: #8e9e94;
   margin-top: 16px;
   background: #101512;

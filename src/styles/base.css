@@ -61,8 +61,8 @@
   --ink: #0b0e0c;
   --ink-2: #1e2420;
   --ink-soft: #424b45;
-  --muted: #68716a;
-  --faint: #8d958e;
+  --muted: #5b645d;
+  --faint: #626b64;
   --line: rgba(11, 14, 12, 0.13);
   --line-strong: rgba(11, 14, 12, 0.28);
   --accent: #eb4c1b;
@@ -402,14 +402,14 @@ a {
 }
 
 .btn--primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
   color: #fff;
 }
 
 .btn--primary:hover {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
+  background: #ad330c;
+  border-color: #ad330c;
   transform: translateY(-1px);
 }
 

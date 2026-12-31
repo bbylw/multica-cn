@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite-plus";
@@ -48,8 +48,21 @@ function spaFallback(): Plugin {
     },
     closeBundle() {
       const indexFile = resolve(outDir, "index.html");
-      copyFileSync(indexFile, resolve(outDir, "404.html"));
       const html = readFileSync(indexFile, "utf8");
+      const notFoundHtml = html
+        .replace(/<title>[\s\S]*?<\/title>/, "<title>页面不存在 · Multica</title>")
+        .replace(
+          /(<meta\s+name="description"\s+content=")[^"]*(")/,
+          "$1没有找到这个页面。回到 Multica 工作台或打开手册继续浏览。$2",
+        )
+        .replace(
+          /<meta name="robots" content="[^"]*"/,
+          '<meta name="robots" content="noindex, follow" />',
+        )
+        .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, "$1页面不存在 · Multica$2")
+        .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, "$1页面不存在 · Multica$2")
+        .replace(/\s*<link rel="canonical"[^>]*>/, "");
+      writeFileSync(resolve(outDir, "404.html"), notFoundHtml);
       mkdirSync(resolve(outDir, "docs"), { recursive: true });
 
       writeFileSync(

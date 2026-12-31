@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CapabilityIndex } from "../components/CapabilityIndex";
 import { DeploySection } from "../components/DeploySection";
 import { DispatchDesk } from "../components/DispatchDesk";
@@ -11,7 +11,7 @@ import { SectionRail } from "../components/SectionRail";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { WorkspaceGallery } from "../components/WorkspaceGallery";
-import { CheckIcon, CopyIcon, GitHubIcon, StarMark } from "../components/icons";
+import { CheckIcon, CopyIcon, StarMark } from "../components/icons";
 import { SITE } from "../data/site";
 import { PROVIDERS } from "../data/providers";
 import { copyText } from "../lib/clipboard";
@@ -56,15 +56,37 @@ function HeroInstall() {
 function CliMarquee() {
   const names = PROVIDERS.map((provider) => provider.name);
   const loop = [...names, ...names];
+  const marqueeRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const node = marqueeRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="marquee" aria-label={`受支持的 ${names.length} 款智能体 CLI`}>
+    <div
+      className="marquee"
+      ref={marqueeRef}
+      role="group"
+      aria-label={`受支持的 ${names.length} 款智能体 CLI`}
+    >
       <div className="marquee__label">
         <span className="marquee__dot" aria-hidden="true" />
         SUPPORTED CLI
         <strong>{names.length}</strong>
       </div>
       <div className="marquee__viewport">
-        <div className="marquee__track" aria-hidden="true">
+        <div className={`marquee__track${inView ? "" : " is-paused"}`} aria-hidden="true">
           {loop.map((name, index) => (
             <span key={`${name}-${index}`} className="marquee__item">
               {name}
@@ -90,7 +112,7 @@ export function LandingPage({ onOpenSearch }: { onOpenSearch: () => void }) {
       <SectionRail />
 
       <main>
-        <section id="desk" className="hero">
+        <section id="desk" className="hero" tabIndex={-1}>
           <div className="hero__lanes" aria-hidden="true">
             <span>BACKLOG</span>
             <span>TODO</span>
@@ -186,19 +208,7 @@ export function LandingPage({ onOpenSearch }: { onOpenSearch: () => void }) {
         <DocsBand onOpenSearch={onOpenSearch} />
       </main>
 
-      <div className="pre-footer-strip">
-        <div className="container pre-footer-strip__inner">
-          <span>
-            <StarMark size={12} /> Multica {SITE.version}
-          </span>
-          <span>研发团队的 Agent 工作台</span>
-          <a href={SITE.github} target="_blank" rel="noreferrer">
-            <GitHubIcon size={15} /> GitHub
-          </a>
-        </div>
-      </div>
-
-      <SiteFooter />
+      <SiteFooter strip />
     </div>
   );
 }

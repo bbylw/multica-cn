@@ -58,6 +58,42 @@ export function DeploySection() {
     });
   };
 
+  const onModeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const order = DEPLOY_MODES.map((item) => item.id);
+    let next = order.indexOf(modeId);
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (next + 1) % order.length;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft")
+      next = (next - 1 + order.length) % order.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = order.length - 1;
+    else return;
+    event.preventDefault();
+    const root = event.currentTarget;
+    const id = order[next]!;
+    setModeId(id);
+    requestAnimationFrame(() => {
+      root.querySelector<HTMLButtonElement>(`[data-mode="${id}"]`)?.focus();
+    });
+  };
+
+  const onTermKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const order: TermTab[] = ["connect", "selfhost"];
+    let next = order.indexOf(termTab);
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (next + 1) % order.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp")
+      next = (next - 1 + order.length) % order.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = order.length - 1;
+    else return;
+    event.preventDefault();
+    const root = event.currentTarget;
+    const id = order[next]!;
+    setTermTab(id);
+    requestAnimationFrame(() => {
+      root.querySelector<HTMLButtonElement>(`[data-term="${id}"]`)?.focus();
+    });
+  };
+
   const onModeCta = () => {
     const cta = MODE_CTA[mode.id];
     if (cta.action === "selfhost") {
@@ -99,6 +135,7 @@ export function DeploySection() {
             role="tablist"
             aria-label="选择部署方式"
             aria-orientation="vertical"
+            onKeyDown={onModeKeyDown}
           >
             {DEPLOY_MODES.map((item, index) => (
               <button
@@ -106,8 +143,10 @@ export function DeploySection() {
                 type="button"
                 role="tab"
                 id={`deploy-tab-${item.id}`}
+                data-mode={item.id}
                 aria-selected={mode.id === item.id}
                 aria-controls="deploy-panel"
+                tabIndex={mode.id === item.id ? 0 : -1}
                 className={`deploy-mode${mode.id === item.id ? " is-active" : ""}`}
                 onClick={() => setModeId(item.id)}
               >
@@ -168,11 +207,20 @@ export function DeploySection() {
 
         <div className="deploy-terminal" id="deploy-terminal">
           <div className="deploy-terminal__bar">
-            <div className="deploy-terminal__tabs" role="tablist" aria-label="安装命令">
+            <div
+              className="deploy-terminal__tabs"
+              role="tablist"
+              aria-label="安装命令"
+              onKeyDown={onTermKeyDown}
+            >
               <button
                 type="button"
                 role="tab"
+                id="deploy-term-connect"
+                data-term="connect"
                 aria-selected={termTab === "connect"}
+                aria-controls="deploy-terminal-panel"
+                tabIndex={termTab === "connect" ? 0 : -1}
                 className={termTab === "connect" ? "is-active" : ""}
                 onClick={() => setTermTab("connect")}
               >
@@ -181,7 +229,11 @@ export function DeploySection() {
               <button
                 type="button"
                 role="tab"
+                id="deploy-term-selfhost"
+                data-term="selfhost"
                 aria-selected={termTab === "selfhost"}
+                aria-controls="deploy-terminal-panel"
+                tabIndex={termTab === "selfhost" ? 0 : -1}
                 className={termTab === "selfhost" ? "is-active" : ""}
                 onClick={() => setTermTab("selfhost")}
               >
@@ -223,7 +275,12 @@ export function DeploySection() {
             </div>
           </div>
 
-          <div className="deploy-terminal__body">
+          <div
+            className="deploy-terminal__body"
+            id="deploy-terminal-panel"
+            role="tabpanel"
+            aria-labelledby={`deploy-term-${termTab}`}
+          >
             <div className="deploy-terminal__code" aria-live="polite">
               {code.blocks.map((block) => (
                 <div className="terminal-block" key={block.title}>
