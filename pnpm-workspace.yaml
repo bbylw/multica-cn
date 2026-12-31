@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - "@fontsource-variable/archivo@6.0.2"
+  - "@fontsource-variable/jetbrains-mono@6.0.2"

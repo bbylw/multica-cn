@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "MSC";
+        src: url("../src/assets/fonts/multica-sans-sc-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "MSC";
+        src: url("../src/assets/fonts/multica-sans-sc-500.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "MSC";
+        src: url("../src/assets/fonts/multica-sans-sc-700.woff2") format("woff2");
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: "MSC";
+        src: url("../src/assets/fonts/multica-sans-sc-900.woff2") format("woff2");
+        font-weight: 900;
+      }
+      @font-face {
+        font-family: "Archivo";
+        src: url("../src/assets/fonts/archivo-latin-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+      @font-face {
+        font-family: "JetBrains";
+        src: url("../src/assets/fonts/jetbrains-mono-latin-normal.woff2") format("woff2");
+        font-weight: 100 800;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #0f1310;
+        color: #f0f2ec;
+        font-family: "MSC", sans-serif;
+      }
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        padding: 44px 56px 36px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background:
+          radial-gradient(680px 420px at 88% 12%, rgba(235, 76, 27, 0.16), transparent 62%),
+          linear-gradient(160deg, #131813 0%, #0d110e 70%);
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.5;
+        background-image:
+          linear-gradient(rgba(240, 242, 236, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(240, 242, 236, 0.055) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(to bottom right, black, transparent 78%);
+      }
+      .top {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 2;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 7px;
+        background: #eb4c1b;
+        display: grid;
+        place-items: center;
+      }
+      .brand-word {
+        font-family: "Archivo", sans-serif;
+        font-weight: 800;
+        font-stretch: 112%;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      .top-meta {
+        font-family: "JetBrains", monospace;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        color: rgba(240, 242, 236, 0.56);
+        text-transform: uppercase;
+      }
+      .hero {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 352px;
+        gap: 44px;
+        align-items: end;
+        margin-top: 54px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "JetBrains", monospace;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        color: #eb4c1b;
+        margin-bottom: 20px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 26px;
+        height: 1px;
+        background: #eb4c1b;
+      }
+      h1 {
+        font-weight: 900;
+        font-size: 75px;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+      h1 .accent {
+        color: #eb4c1b;
+      }
+      h1 .thin {
+        font-weight: 400;
+        color: rgba(240, 242, 236, 0.88);
+      }
+      .sub {
+        margin-top: 24px;
+        font-size: 20px;
+        line-height: 1.55;
+        color: rgba(240, 242, 236, 0.64);
+        font-weight: 400;
+        max-width: 610px;
+      }
+      .sub b {
+        color: #f0f2ec;
+        font-weight: 500;
+      }
+      .panel {
+        background: #f0f2ec;
+        color: #0b0e0c;
+        border-radius: 10px;
+        padding: 18px 18px 14px;
+        transform: rotate(-1.6deg);
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45);
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(11, 14, 12, 0.16);
+        font-family: "JetBrains", monospace;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #52694f;
+      }
+      .panel-head strong {
+        color: #0b0e0c;
+        font-weight: 700;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(11, 14, 12, 0.1);
+      }
+      .row:last-child {
+        border-bottom: 0;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #eb4c1b;
+        flex: none;
+      }
+      .dot.g {
+        background: #52694f;
+      }
+      .dot.o {
+        background: transparent;
+        border: 1.5px solid #0b0e0c;
+      }
+      .row .key {
+        font-family: "JetBrains", monospace;
+        font-size: 11px;
+        color: rgba(11, 14, 12, 0.5);
+        width: 58px;
+        flex: none;
+        white-space: nowrap;
+      }
+      .row .label {
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row .tag {
+        margin-left: auto;
+        font-family: "JetBrains", monospace;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        padding: 2px 6px;
+        border: 1px solid rgba(11, 14, 12, 0.22);
+        border-radius: 3px;
+        color: rgba(11, 14, 12, 0.62);
+        white-space: nowrap;
+      }
+      .bottom {
+        position: relative;
+        z-index: 2;
+        margin-top: auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .stats {
+        display: flex;
+        gap: 44px;
+      }
+      .stat .num {
+        font-family: "Archivo", sans-serif;
+        font-weight: 800;
+        font-size: 32px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .stat .cap {
+        font-size: 12px;
+        color: rgba(240, 242, 236, 0.54);
+        margin-top: 7px;
+        letter-spacing: 0.04em;
+      }
+      .stat .cap b {
+        color: #eb4c1b;
+        font-weight: 500;
+      }
+      .url {
+        font-family: "JetBrains", monospace;
+        font-size: 13px;
+        color: rgba(240, 242, 236, 0.74);
+        border-bottom: 1px solid rgba(235, 76, 27, 0.8);
+        padding-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="grid"></div>
+      <div class="top">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg width="27" height="27" viewBox="0 0 32 32" fill="none">
+              <path
+                d="M16 4v24M5.6 10l20.8 12M26.4 10L5.6 22"
+                stroke="#0f1310"
+                stroke-width="3.4"
+                stroke-linecap="square"
+              />
+            </svg>
+          </div>
+          <div class="brand-word">Multica</div>
+        </div>
+        <div class="top-meta">The Multiplex Dispatch · v0.19.2</div>
+      </div>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">AGENT WORKBENCH FOR ENGINEERING TEAMS</div>
+          <h1>
+            把编码智能体，<br /><span class="thin">编进</span><span class="accent">你的团队</span>
+          </h1>
+          <p class="sub">
+            同一张共享任务看板，接入
+            <b>31 种智能体 CLI</b>。像给同事派活一样分配、跟进与验收，<b>执行留在你的电脑</b>。
+          </p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><strong>DISPATCH BOARD</strong><span>MUL-240</span></div>
+          <div class="row">
+            <span class="dot"></span><span class="key">MUL-241</span
+            ><span class="label">修复登录限流边界</span><span class="tag">RUNNING</span>
+          </div>
+          <div class="row">
+            <span class="dot g"></span><span class="key">MUL-239</span
+            ><span class="label">补齐批量导入测试</span><span class="tag">REVIEW</span>
+          </div>
+          <div class="row">
+            <span class="dot o"></span><span class="key">MUL-238</span
+            ><span class="label">拆分项目进度视图</span><span class="tag">QUEUED</span>
+          </div>
+          <div class="row">
+            <span class="dot g"></span><span class="key">MUL-236</span
+            ><span class="label">升级自托管镜像标签</span><span class="tag">DONE</span>
+          </div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="stats">
+          <div class="stat">
+            <div class="num">31</div>
+            <div class="cap">智能体 CLI</div>
+          </div>
+          <div class="stat">
+            <div class="num">10</div>
+            <div class="cap">支持运行中插话</div>
+          </div>
+          <div class="stat">
+            <div class="num">3</div>
+            <div class="cap">Cloud / Desktop / 自托管</div>
+          </div>
+        </div>
+        <div class="url">multica.ndjp.net</div>
+      </div>
+    </div>
+  </body>
+</html>

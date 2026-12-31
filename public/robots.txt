@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://multica.ndjp.net/sitemap.xml
